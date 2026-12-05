@@ -40,7 +40,7 @@ export async function POST(request) {
     }
 
     const response = await ai.models.generateContent({
-      model: model || "gemini-4-hydrogen",
+      model: model || "gemini-3.5-flash-lite",
       contents,
       ...(Object.keys(config).length > 0 ? { config } : {}),
     });
