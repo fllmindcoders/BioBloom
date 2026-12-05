@@ -982,8 +982,8 @@ Give a concise, warm, practical organic gardening answer (3-5 sentences max) tai
       `# BioBloom — FLL Challengers Living Garden Action Plan`,
       `Team: FLL Challengers (${activeEmail} | Alt: ${TEAM_EMAILS.find((e) => e !== activeEmail)})`,
       `Location: Ashland, MA (${currentLocationObj.zone} · ${currentLocationObj.ecoregion})`,
-      `Current Garden Score: ${gardenData.gardenScore}/100 (${gardenData.scoreLabel})`,
-      `Projected Score After Plan: ${gardenData.projectedImpact.targetScore}/100`,
+      `Current Garden Score: ${gardenData.gardenScore} (${gardenData.scoreLabel})`,
+      `Projected Score After Plan: ${gardenData.projectedImpact.targetScore}`,
       ``,
       `## High Priority Habitat Alert`,
       `- **${gardenData.highPriorityAlert.title}** (${gardenData.highPriorityAlert.zone} · ${gardenData.highPriorityAlert.duration})`,
@@ -1047,7 +1047,7 @@ Give a concise, warm, practical organic gardening answer (3-5 sentences max) tai
                 <div className="text-xs font-semibold text-[#1E7848]">
                   FLL Challengers · Ashland, MA
                 </div>
-                <div className="text-sm font-bold text-[#132A1E]">82 / 100 Habitat Score</div>
+                <div className="text-sm font-bold text-[#132A1E]">82 Habitat Score</div>
                 <div className="text-xs text-[#647469]">18 MA native species · 12 pollinators</div>
               </div>
             </div>
@@ -1265,7 +1265,7 @@ Give a concise, warm, practical organic gardening answer (3-5 sentences max) tai
   const radius = 64;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset =
-    circumference - (Math.min(100, Math.max(0, gardenData.gardenScore)) / 100) * circumference;
+    circumference - (Math.min(100, Math.max(0, gardenData.gardenScore))) * circumference;
 
   const filteredRecommendations = gardenData.recommendedPlants.filter((plant) => {
     if (plantFilter === 'Full sun') return plant.sun.toLowerCase().includes('sun');
@@ -2031,7 +2031,7 @@ Give a concise, warm, practical organic gardening answer (3-5 sentences max) tai
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="px-2.5 py-1 rounded-full bg-[#E6F2EB] text-[#1E7848] text-xs font-bold">
-              Scan Score: {scanResult.gardenScore}/100 · {scanResult.scoreLabel}
+              Scan Score: {scanResult.gardenScore} · {scanResult.scoreLabel}
             </span>
             <h2 className="text-xl font-bold text-[#132A1E] mt-2">{scanResult.headline}</h2>
           </div>
@@ -2541,7 +2541,7 @@ Give a concise, warm, practical organic gardening answer (3-5 sentences max) tai
                 <div className="bg-white border border-[#E5EAE2] rounded-2xl p-6">
                   <div className="text-xs text-[#647469] font-medium">Ashland Corridor Score</div>
                   <div className="text-3xl font-bold text-[#1E7848] mt-1">
-                    {currentLocationObj.corridorScore} / 100
+                    {currentLocationObj.corridorScore}
                   </div>
                   <div className="text-xs text-[#647469] mt-2">
                     FLL Challengers’ garden ({gardenData.gardenScore}) is{' '}
