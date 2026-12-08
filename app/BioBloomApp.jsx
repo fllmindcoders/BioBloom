@@ -32,6 +32,9 @@ import {
   CheckCircle2,
   Menu
 } from 'lucide-react';
+import SwapFlow, { SwapTrigger } from './swap/SwapFlow';
+import { useSwapCatalog } from './swap/catalog';
+import PhotoInput from './scan/PhotoInput';
 
 // ============================================================================
 // CUSTOM BOTANICAL SVG ILLUSTRATIONS (Matching Wireframes)
@@ -526,8 +529,6 @@ export default function App() {
   const [allergies, setAllergies] = useState(['Pollen']);
   const [scanResult, setScanResult] = useState(null);
   const [scanError, setScanError] = useState(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const fileInputRef = useRef(null);
 
   // Action Plan Interactive State
   const [showRemovalModal, setShowRemovalModal] = useState(false);
@@ -541,6 +542,9 @@ export default function App() {
   const [plantSearch, setPlantSearch] = useState('');
   const [plantCategoryFilter, setPlantCategoryFilter] = useState('All');
   const [qaOpen, setQaOpen] = useState(false);
+  // Invasive-to-native swap workflow (only opens for invasive plants)
+  const swapCatalog = useSwapCatalog();
+  const [swapPlant, setSwapPlant] = useState(null);
   const [qaQuestion, setQaQuestion] = useState('');
   const [qaAnswer, setQaAnswer] = useState('');
   const [qaLoading, setQaLoading] = useState(false);
@@ -565,36 +569,6 @@ export default function App() {
   // --------------------------------------------------------------------------
   // FILE UPLOAD HANDLERS
   // --------------------------------------------------------------------------
-  const processFile = (file) => {
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      showToast('Please choose an image file (JPG, PNG, or WEBP).');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const dataUrl = e.target.result;
-      const base64 = dataUrl.split(',')[1];
-      setUploadedImage({
-        preview: dataUrl,
-        base64,
-        mimeType: file.type || 'image/jpeg',
-        name: file.name
-      });
-      setSelectedScenario(null);
-      setScanError(null);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      processFile(e.dataTransfer.files[0]);
-    }
-  };
-
   const toggleAllergy = (item) => {
     setAllergies((prev) =>
       prev.includes(item) ? prev.filter((a) => a !== item) : [...prev, item]
@@ -1839,7 +1813,7 @@ Give a concise, warm, practical organic gardening answer (3-5 sentences max) tai
         Let’s see what’s growing
       </h1>
       <p className="text-[14.5px] text-[#647469] mt-1">
-        Upload a photo or pick an Ashland, MA sample bed to analyze biodiversity, invasives, and allergy safety.
+        Take a photo, upload a saved one, or pick an Ashland, MA sample bed to analyze biodiversity, invasives, and allergy safety.
       </p>
     </div>
 
@@ -1852,62 +1826,18 @@ Give a concise, warm, practical organic gardening answer (3-5 sentences max) tai
     {scanStep === 1 && (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-8 space-y-5">
-          {/* Upload Dropzone */}
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragging(true);
+          {/* Photo: take with camera, or upload / paste a saved one */}
+          <PhotoInput
+            image={uploadedImage}
+            onImage={(img) => {
+              setUploadedImage(img);
+              if (img) {
+                setSelectedScenario(null);
+                setScanError(null);
+              }
             }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={handleDrop}
-            className={`bg-white border-2 border-dashed rounded-2xl p-6 text-center transition ${
-              isDragging ? 'border-[#1E7848] bg-[#E6F2EB]/40' : 'border-[#D4DDD2]'
-            }`}
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => processFile(e.target.files?.[0])}
-            />
-            {uploadedImage ? (
-              <div className="space-y-3">
-                <img
-                  src={uploadedImage.preview}
-                  alt="Uploaded garden preview"
-                  className="max-h-56 mx-auto rounded-xl object-cover"
-                />
-                <div className="text-xs font-semibold text-[#132A1E]">{uploadedImage.name}</div>
-                <button
-                  type="button"
-                  onClick={() => setUploadedImage(null)}
-                  className="text-xs font-semibold text-[#B43E2F] hover:underline cursor-pointer"
-                >
-                  Remove photo
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-2.5 py-4">
-                <div className="w-11 h-11 rounded-xl bg-[#E6F2EB] text-[#1E7848] flex items-center justify-center mx-auto">
-                  <Upload className="w-5 h-5" />
-                </div>
-                <div className="text-sm font-bold text-[#132A1E]">
-                  Drop a garden photo here, or browse
-                </div>
-                <p className="text-xs text-[#647469]">
-                  Include leaves, flowers, or border plants in Ashland, MA
-                </p>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="px-4 py-2 rounded-xl border border-[#D4DDD2] bg-[#F6F8F5] hover:bg-[#EDF2EB] text-xs font-bold text-[#132A1E] cursor-pointer"
-                >
-                  Choose photo
-                </button>
-              </div>
-            )}
-          </div>
+            onError={showToast}
+          />
 
           {/* Sample Ashland Scenarios */}
           <div className="bg-white border border-[#E4EAE2] rounded-2xl p-5 space-y-3">
@@ -2065,6 +1995,7 @@ Give a concise, warm, practical organic gardening answer (3-5 sentences max) tai
               <div className="text-[11px] italic text-[#647469]">{plant.scientificName}</div>
               <div className="text-xs text-[#4B5B51]">{plant.healthStatus}</div>
               <div className="text-xs text-[#647469]">{plant.careSummary}</div>
+              <SwapTrigger plant={plant} catalog={swapCatalog} onOpen={setSwapPlant} />
             </div>
           ))}
         </div>
@@ -2177,6 +2108,7 @@ Give a concise, warm, practical organic gardening answer (3-5 sentences max) tai
             <div className="text-xs text-[#647469]">Pollinators: {plant.pollinatorValue}</div>
             <div className="text-xs text-[#647469]">Allergy note: {plant.allergyWarning}</div>
             <p className="text-xs text-[#4B5B51] pt-1 leading-relaxed">{plant.careSummary}</p>
+            <SwapTrigger plant={plant} catalog={swapCatalog} onOpen={setSwapPlant} />
           </div>
         </div>
       ))}
@@ -2763,6 +2695,19 @@ Give a concise, warm, practical organic gardening answer (3-5 sentences max) tai
             </div>
           </div>
         </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* INVASIVE -> NATIVE SWAP WORKFLOW (opens only for invasive plants)    */}
+      {/* ==================================================================== */}
+      {swapPlant && (
+        <SwapFlow
+          plant={swapPlant}
+          catalog={swapCatalog}
+          fallbackNatives={scanResult?.recommendedPlants || gardenData.recommendedPlants}
+          onClose={() => setSwapPlant(null)}
+          onDone={showToast}
+        />
       )}
     </div>
   );
